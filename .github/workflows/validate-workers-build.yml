@@ -1,0 +1,37 @@
+name: Validate Workers Build
+
+on:
+  push:
+    branches:
+      - 'backup/before-token-fix-*'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'esbuild.js'
+      - '.github/workflows/validate-workers-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Worker (no deploy)
+        run: npm run build
+      - name: Verify output
+        run: test -s dist/worker.js
